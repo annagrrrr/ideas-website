@@ -1,5 +1,5 @@
 
-name: Random Ideas Platform CI
+name: Random Ideas Platform CI/CD
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-test:
+  build-and-deploy:
     runs-on: [self-hosted, windows, x64]
 
     steps:
@@ -29,3 +29,18 @@ jobs:
 
       - name: Build project
         run: npm run build
+
+      - name: Deploy to local folder
+        if: success()
+        shell: pwsh
+        run: |
+          $destination = "C:\website\deployed-site"
+
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+          Get-ChildItem -Path $destination -Force |
+            Remove-Item -Recurse -Force
+
+          Copy-Item -Path "dist\*" -Destination $destination -Recurse -Force
+
+          Write-Host "Deployment completed successfully!"
